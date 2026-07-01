@@ -1,0 +1,67 @@
+﻿# ============================================================
+# Medical Image Classifier — 配置文件
+# ============================================================
+
+data:
+  root_dir: "./data/medical_images"       # 原始数据集根目录
+  train_dir: "./data/medical_images/train" # 训练集路径
+  val_dir: "./data/medical_images/val"     # 验证集路径
+  test_dir: "./data/medical_images/test"   # 测试集路径
+  image_size: 224                          # 输入图像尺寸 (H, W)
+  num_workers: 4                           # DataLoader 子进程数
+  batch_size: 32                           # 批次大小
+  class_names: ~  # 自动从目录推断；也可手动指定 ["正常", "病变"]
+
+model:
+  name: "resnet50"           # 可选: "custom_cnn" | "resnet18" | "resnet34" | "resnet50" | "densenet121"
+  num_classes: 2             # 分类类别数
+  pretrained: true           # 是否使用 ImageNet 预训练权重
+  freeze_backbone: false     # 是否冻结骨干网络（仅微调分类头）
+
+training:
+  epochs: 50
+  lr: 0.001
+  lr_scheduler: "cosine"     # 可选: "step" | "cosine" | "plateau" | "none"
+  lr_step_size: 10
+  lr_gamma: 0.1
+  weight_decay: 0.0001
+  momentum: 0.9
+  early_stop_patience: 10    # early stopping 容忍轮数
+  save_best_only: true
+  checkpoint_dir: "./checkpoints"
+  log_dir: "./runs"
+  device: "auto"             # "auto" | "cuda" | "cpu"
+
+evaluation:
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1_score
+    - confusion_matrix
+    - roc_auc
+  save_confusion_matrix: true
+  save_roc_curve: true
+  output_dir: "./runs/eval"
+
+augmentation:
+  train:
+    random_resized_crop:
+      scale: [0.8, 1.0]
+      ratio: [0.75, 1.333]
+    random_horizontal_flip: 0.5
+    random_rotation: 15
+    color_jitter:
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.1
+      hue: 0.1
+    normalize:
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+  val:
+    resize: 256
+    center_crop: 224
+    normalize:
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
